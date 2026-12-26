@@ -1,10 +1,16 @@
-# Study Material Hub
+# UP-Skill Material Hub
 
-A simple, data-driven dashboard of study links for frontend development, backend development, and system design.
+A responsive learning dashboard with Home, Edit, and About sections. The Edit section lets you change the dashboard title, paths, topics, and resource names/URLs, then download the updated JSON.
 
 ## Run
 
-Open the project folder with a local web server (for example, VS Code Live Server), then visit `index.html`.
+Open `index.html` through a local web server (for example, VS Code Live Server). A server is needed so the page can load `data.json`.
+
+## Update the content
+
+1. Open **Edit** and make your changes. Add or remove learning paths, topics, and resources as needed.
+2. Select **Download JSON**.
+3. Replace the existing `data.json` with the downloaded file. Browsers do not allow the page to overwrite local files automatically.
 
 ## Files
 

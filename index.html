@@ -3,52 +3,310 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UpSkill Material Hub</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="theme-color" content="#f5f7f4" />
+  <meta name="description" content="Explore a visual map of curated learning resources across development topics." />
+  <title>UP-Skill Material Hub</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <header>
-    <h1 id="page-title">Loading...</h1>
-  </header>
+  <main class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> YOUR LEARNING, CONNECTED</p>
+        <h1 id="page-title">UP-Skill Material Hub</h1>
+        <p class="intro">A visual map to help you find your next learning path.</p>
+      </div>
+      <div class="hero-aside" aria-label="Map overview"><span class="overview-icon" aria-hidden="true">✳</span><span>Explore at your own pace</span></div>
+    </header>
 
-  <main id="dashboard" class="dashboard"></main>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-button is-active" type="button" data-view="home" aria-current="page"><span aria-hidden="true">⌂</span> Home</button>
+      <button class="nav-button" type="button" data-view="edit"><span aria-hidden="true">✎</span> Edit</button>
+      <button class="nav-button" type="button" data-view="about"><span aria-hidden="true">ⓘ</span> About</button>
+    </nav>
+
+    <section id="home-view" class="view-panel" aria-label="Home">
+      <div class="map-tools" aria-label="Map controls">
+        <label class="search-box" for="resource-search">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+          <input id="resource-search" type="search" placeholder="Find a topic or resource..." autocomplete="off" />
+          <span class="search-hint" aria-hidden="true">⌕</span>
+        </label>
+        <p class="map-count" id="map-count" aria-live="polite">Loading your map…</p>
+      </div>
+      <section id="dashboard" class="dashboard" aria-label="Learning map" aria-live="polite" aria-busy="true"></section>
+      <p id="empty-state" class="empty-state" hidden>No matching resources yet. Try another topic.</p>
+    </section>
+
+    <section id="edit-view" class="view-panel edit-view" aria-label="Edit learning map" hidden>
+      <div class="panel-heading">
+        <div><p class="category-kicker">CUSTOMIZE YOUR CONTENT</p><h2>Edit your learning map</h2><p>Update the title, learning paths, topics, resource names, and URLs. Download your finished JSON when ready.</p></div>
+        <button id="download-json" class="primary-button" type="button"><span aria-hidden="true">↓</span> Download JSON</button>
+      </div>
+      <p id="edit-status" class="edit-status" aria-live="polite">Loading data.json…</p>
+      <div class="editor-title-field field-group"><label for="dashboard-title-input">Dashboard title</label><input id="dashboard-title-input" type="text" /></div>
+      <div id="category-editor" class="category-editor"></div>
+      <button id="add-category" class="secondary-button add-category" type="button">＋ Add learning path</button>
+    </section>
+
+    <section id="about-view" class="view-panel about-view" aria-label="About" hidden>
+      <div class="about-card">
+        <div class="about-copy">
+          <p class="category-kicker">A LITTLE ABOUT THIS HUB</p>
+          <h2>Made for curious minds.</h2>
+          <p>A visual collection of learning resources, designed to help you explore development topics at your own pace. Have a question or a resource to share? Get in touch.</p>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:sanketghfake@gmail.com"><span class="contact-icon" aria-hidden="true">@</span><span><span class="contact-label">EMAIL</span><span class="contact-value">sanketghfake@gmail.com</span></span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+          <a class="contact-link" href="https://www.linkedin.com/in/sanket-hodage-32b618130/" target="_blank" rel="noopener noreferrer"><span class="contact-icon linkedin-icon" aria-hidden="true">in</span><span><span class="contact-label">LINKEDIN</span><span class="contact-value">Connect with Sanket</span></span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer"><span class="footer-line" aria-hidden="true"></span> Keep exploring. One resource at a time. <span class="footer-line" aria-hidden="true"></span></footer>
+  </main>
 
   <script>
+    const dashboard = document.getElementById('dashboard');
+    const searchInput = document.getElementById('resource-search');
+    const mapCount = document.getElementById('map-count');
+    const emptyState = document.getElementById('empty-state');
+    const categoryEditor = document.getElementById('category-editor');
+    const editStatus = document.getElementById('edit-status');
+    const titleInput = document.getElementById('dashboard-title-input');
+    let mapData = null;
+    let hasChanges = false;
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function renderMap(categories) {
+      dashboard.replaceChildren();
+      categories.forEach((category, categoryIndex) => {
+        const card = createElement('section', 'category-card');
+        const heading = createElement('div', 'category-heading');
+        const marker = createElement('span', 'category-marker', String(categoryIndex + 1).padStart(2, '0'));
+        marker.setAttribute('aria-hidden', 'true');
+        const titleGroup = createElement('div', 'category-title-group');
+        titleGroup.append(createElement('h2', 'category-title', category.title || 'Untitled path'));
+        heading.append(marker, titleGroup);
+        const branches = createElement('div', 'branches');
+        (category.subcategories || []).forEach(sub => {
+          const branch = createElement('section', 'branch');
+          branch.dataset.searchGroup = `${category.title || ''} ${sub.subtitle || ''}`.toLowerCase();
+          const branchHeading = createElement('h3', 'branch-title');
+          const node = createElement('span', 'branch-node');
+          node.setAttribute('aria-hidden', 'true');
+          branchHeading.append(node, document.createTextNode(sub.subtitle || 'Untitled topic'));
+          const resources = createElement('ul', 'resource-list');
+          (sub.links || []).forEach(link => {
+            const item = createElement('li', 'resource-item');
+            item.dataset.search = `${category.title || ''} ${sub.subtitle || ''} ${link.name || ''}`.toLowerCase();
+            const anchor = createElement('a', 'resource-link');
+            anchor.href = link.url || '#';
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.append(createElement('span', 'resource-name', link.name || 'Untitled resource'));
+            const arrow = createElement('span', 'resource-arrow', '↗');
+            arrow.setAttribute('aria-hidden', 'true');
+            anchor.append(arrow);
+            item.append(anchor);
+            resources.append(item);
+          });
+          branch.append(branchHeading, resources);
+          branches.append(branch);
+        });
+        card.append(heading, branches);
+        dashboard.append(card);
+      });
+      dashboard.setAttribute('aria-busy', 'false');
+      filterMap();
+    }
+
+    function filterMap() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleResources = 0;
+      let visiblePaths = 0;
+      dashboard.querySelectorAll('.category-card').forEach(card => {
+        let cardHasResults = false;
+        card.querySelectorAll('.branch').forEach(branch => {
+          const groupMatches = query && branch.dataset.searchGroup.includes(query);
+          let branchHasResults = false;
+          branch.querySelectorAll('.resource-item').forEach(item => {
+            const matches = !query || groupMatches || item.dataset.search.includes(query);
+            item.hidden = !matches;
+            if (matches) { branchHasResults = true; visibleResources += 1; }
+          });
+          branch.hidden = !branchHasResults;
+          if (branchHasResults) cardHasResults = true;
+        });
+        card.hidden = !cardHasResults;
+        if (cardHasResults) visiblePaths += 1;
+      });
+      emptyState.hidden = visibleResources > 0;
+      mapCount.textContent = `${visibleResources} ${visibleResources === 1 ? 'resource' : 'resources'} · ${visiblePaths} ${visiblePaths === 1 ? 'path' : 'paths'}`;
+    }
+
+    function makeField(label, value, onInput, type = 'text', placeholder = '') {
+      const wrapper = createElement('div', 'field-group');
+      const inputId = `field-${Math.random().toString(36).slice(2)}`;
+      const labelElement = createElement('label', '', label);
+      labelElement.htmlFor = inputId;
+      const input = createElement('input');
+      input.id = inputId;
+      input.type = type;
+      input.value = value || '';
+      input.placeholder = placeholder;
+      input.addEventListener('input', () => onInput(input.value));
+      wrapper.append(labelElement, input);
+      return wrapper;
+    }
+
+    function markChanged() {
+      hasChanges = true;
+      editStatus.textContent = 'Unsaved edits — download the updated JSON when you are ready.';
+      editStatus.classList.add('is-dirty');
+      renderMap(mapData.categories || []);
+    }
+
+    function createEditor() {
+      categoryEditor.replaceChildren();
+      (mapData.categories || []).forEach((category, categoryIndex) => {
+        const card = createElement('section', 'editor-card');
+        const cardHeader = createElement('div', 'editor-card-header');
+        const heading = createElement('h3', 'editor-card-title', `Learning path ${categoryIndex + 1}`);
+        const removeCategory = createElement('button', 'text-button danger-button', 'Remove path');
+        removeCategory.type = 'button';
+        removeCategory.addEventListener('click', () => {
+          mapData.categories.splice(categoryIndex, 1);
+          markChanged();
+          createEditor();
+        });
+        cardHeader.append(heading, removeCategory);
+        card.append(cardHeader);
+        card.append(makeField('Path title', category.title, value => { category.title = value; markChanged(); }));
+
+        const topics = createElement('div', 'topic-editor-list');
+        (category.subcategories || []).forEach((sub, subIndex) => {
+          const topic = createElement('section', 'topic-editor');
+          const topicHeader = createElement('div', 'topic-editor-header');
+          topicHeader.append(createElement('h4', 'topic-editor-title', `Topic ${subIndex + 1}`));
+          const removeTopic = createElement('button', 'text-button danger-button', 'Remove topic');
+          removeTopic.type = 'button';
+          removeTopic.addEventListener('click', () => {
+            category.subcategories.splice(subIndex, 1);
+            markChanged();
+            createEditor();
+          });
+          topicHeader.append(removeTopic);
+          topic.append(topicHeader, makeField('Topic name', sub.subtitle, value => { sub.subtitle = value; markChanged(); }));
+
+          const links = createElement('div', 'link-editor-list');
+          (sub.links || []).forEach((link, linkIndex) => {
+            const linkEditor = createElement('div', 'link-editor');
+            linkEditor.append(makeField('Resource name', link.name, value => { link.name = value; markChanged(); }));
+            linkEditor.append(makeField('Resource URL', link.url, value => { link.url = value; markChanged(); }, 'url', 'https://example.com'));
+            const removeLink = createElement('button', 'text-button danger-button remove-link', 'Remove resource');
+            removeLink.type = 'button';
+            removeLink.addEventListener('click', () => {
+              sub.links.splice(linkIndex, 1);
+              markChanged();
+              createEditor();
+            });
+            linkEditor.append(removeLink);
+            links.append(linkEditor);
+          });
+          const addLink = createElement('button', 'text-button add-item-button', '＋ Add resource');
+          addLink.type = 'button';
+          addLink.addEventListener('click', () => {
+            sub.links = sub.links || [];
+            sub.links.push({ name: '', url: '' });
+            markChanged();
+            createEditor();
+          });
+          topic.append(links, addLink);
+          topics.append(topic);
+        });
+
+        const addTopic = createElement('button', 'text-button add-item-button', '＋ Add topic');
+        addTopic.type = 'button';
+        addTopic.addEventListener('click', () => {
+          category.subcategories = category.subcategories || [];
+          category.subcategories.push({ subtitle: '', links: [] });
+          markChanged();
+          createEditor();
+        });
+        card.append(topics, addTopic);
+        categoryEditor.append(card);
+      });
+    }
+
+    function changeView(viewName) {
+      document.querySelectorAll('.nav-button').forEach(button => {
+        const selected = button.dataset.view === viewName;
+        button.classList.toggle('is-active', selected);
+        if (selected) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.view-panel').forEach(panel => { panel.hidden = panel.id !== `${viewName}-view`; });
+      if (viewName === 'edit' && mapData) createEditor();
+    }
+
     async function loadDashboard() {
-      const container = document.getElementById('dashboard');
       try {
         const response = await fetch('./data.json');
-        if (!response.ok) throw new Error('Failed to load data.json');
-        const data = await response.json();
-
-        document.getElementById('page-title').textContent = data.dashboardTitle;
-
-        container.innerHTML = data.categories.map(category => `
-          <section class="category-card">
-            <h2 class="category-title">${category.title}</h2>
-            <div class="subcategories">
-              ${category.subcategories.map(sub => `
-                <div class="subcategory">
-                  <h3 class="subcategory-title">${sub.subtitle}</h3>
-                  <ul class="link-list">
-                    ${sub.links.map(link => `
-                      <li>
-                        <a href="${link.url}" target="_blank" rel="noopener noreferrer">
-                          ${link.name}
-                        </a>
-                      </li>
-                    `).join('')}
-                  </ul>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `).join('');
-      } catch (err) {
-        container.innerHTML = `<p class="error">Could not load study materials: ${err.message}</p>`;
+        if (!response.ok) throw new Error('The resource map could not be loaded.');
+        mapData = await response.json();
+        if (!mapData || typeof mapData !== 'object' || !Array.isArray(mapData.categories)) throw new Error('The JSON does not have a categories array.');
+        document.getElementById('page-title').textContent = mapData.dashboardTitle || 'Learning map';
+        titleInput.value = mapData.dashboardTitle || '';
+        renderMap(mapData.categories);
+        createEditor();
+        editStatus.textContent = 'Loaded data.json. Changes are downloaded as a new JSON file; the original is not changed automatically.';
+      } catch (error) {
+        dashboard.setAttribute('aria-busy', 'false');
+        dashboard.replaceChildren(createElement('p', 'error', 'Could not load data.json. Open this page using a local web server, then try again.'));
+        mapCount.textContent = 'Map unavailable';
+        editStatus.textContent = error.message;
       }
     }
 
+    document.querySelectorAll('.nav-button').forEach(button => button.addEventListener('click', () => changeView(button.dataset.view)));
+    searchInput.addEventListener('input', filterMap);
+    titleInput.addEventListener('input', () => {
+      mapData.dashboardTitle = titleInput.value;
+      document.getElementById('page-title').textContent = titleInput.value || 'Learning map';
+      markChanged();
+    });
+    document.getElementById('add-category').addEventListener('click', () => {
+      mapData.categories.push({ title: '', subcategories: [] });
+      markChanged();
+      createEditor();
+    });
+    document.getElementById('download-json').addEventListener('click', () => {
+      if (!mapData) return;
+      const blob = new Blob([`${JSON.stringify(mapData, null, 2)}\n`], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const download = document.createElement('a');
+      download.href = url;
+      download.download = 'data.json';
+      document.body.append(download);
+      download.click();
+      download.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      hasChanges = false;
+      editStatus.textContent = 'JSON downloaded. Replace the existing data.json with the downloaded file to publish your edits.';
+      editStatus.classList.remove('is-dirty');
+    });
+    window.addEventListener('beforeunload', event => {
+      if (!hasChanges) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
     loadDashboard();
   </script>
 </body>

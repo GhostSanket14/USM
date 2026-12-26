@@ -1,39 +1,29 @@
 {
-  "dashboardTitle": "Study Material Hub",
+  "dashboardTitle": "UP-Skill Material Hub",
   "categories": [
     {
-      "title": "Frontend Development",
+      "title": "Technical UP-Skill",
       "subcategories": [
         {
-          "subtitle": "HTML & CSS",
+          "subtitle": "AI learning",
           "links": [
-            { "name": "MDN HTML Guide", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML" },
-            { "name": "CSS Tricks Flexbox Guide", "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/" }
+            {
+              "name": "Youtube Paylist",
+              "url": "https://youtube.com/playlist?list=PLB8tQpRfdsAE&si=54uy7J_OOZ7Db144"
+            }
           ]
         },
         {
-          "subtitle": "JavaScript & React",
+          "subtitle": "Java & Springboot",
           "links": [
-            { "name": "JavaScript.info", "url": "https://javascript.info/" },
-            { "name": "React Official Docs", "url": "https://react.dev/" }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Backend & System Design",
-      "subcategories": [
-        {
-          "subtitle": "Spring Boot & Java",
-          "links": [
-            { "name": "Spring Boot Reference", "url": "https://docs.spring.io/spring-boot/" },
-            { "name": "Baeldung Java Guides", "url": "https://www.baeldung.com/" }
-          ]
-        },
-        {
-          "subtitle": "Architecture",
-          "links": [
-            { "name": "System Design Primer", "url": "https://github.com/donnemartin/system-design-primer" }
+            {
+              "name": "Java Roadmap",
+              "url": "https://coggle.it/diagram/ZfE14Kg04DCRz6OX/t/ghost_logo-wp-cutout"
+            },
+            {
+              "name": "SB Course - Udemy",
+              "url": "https://www.udemy.com/course/spring-boot-and-spring-framework-tutorial-for-beginners"
+            }
           ]
         }
       ]
