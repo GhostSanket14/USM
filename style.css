@@ -1,0 +1,90 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f4f6f8;
+  color: #1f2937;
+  padding: 2rem 1.25rem;
+  line-height: 1.5;
+}
+
+header {
+  max-width: 1100px;
+  margin: 0 auto 2rem;
+}
+
+header h1 {
+  font-size: 1.85rem;
+  color: #111827;
+}
+
+.dashboard {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.category-card {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+}
+
+.category-title {
+  font-size: 1.25rem;
+  color: #111827;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.subcategory {
+  margin-bottom: 1.25rem;
+}
+
+.subcategory:last-child {
+  margin-bottom: 0;
+}
+
+.subcategory-title {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+}
+
+.link-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.link-list a {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #2563eb;
+  background: #f8fafc;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.link-list a:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.error {
+  color: #dc2626;
+  font-weight: 500;
+}

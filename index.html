@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UpSkill Material Hub</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1 id="page-title">Loading...</h1>
+  </header>
+
+  <main id="dashboard" class="dashboard"></main>
+
+  <script>
+    async function loadDashboard() {
+      const container = document.getElementById('dashboard');
+      try {
+        const response = await fetch('./data.json');
+        if (!response.ok) throw new Error('Failed to load data.json');
+        const data = await response.json();
+
+        document.getElementById('page-title').textContent = data.dashboardTitle;
+
+        container.innerHTML = data.categories.map(category => `
+          <section class="category-card">
+            <h2 class="category-title">${category.title}</h2>
+            <div class="subcategories">
+              ${category.subcategories.map(sub => `
+                <div class="subcategory">
+                  <h3 class="subcategory-title">${sub.subtitle}</h3>
+                  <ul class="link-list">
+                    ${sub.links.map(link => `
+                      <li>
+                        <a href="${link.url}" target="_blank" rel="noopener noreferrer">
+                          ${link.name}
+                        </a>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<p class="error">Could not load study materials: ${err.message}</p>`;
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
